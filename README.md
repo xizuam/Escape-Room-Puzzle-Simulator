@@ -232,6 +232,6 @@ N. Berhasil membuka Pintu Utama Ruang Tamu dan melarikan diri!
 5. Kembali ke **Ruang Keluarga** -> masuk **Kamar Mandi 1** untuk mengambil **Nota 1** (`123`), lalu masuk **Kamar Mandi 2** untuk mengambil **Nota 2** (`321`) menggunakan **Obeng**.
 6. Kembali ke **Ruang Tamu**, pilih **Lihat Sekitar Ruangan Ini** -> **Buka Pintu Keluar**, lalu masukkan kode gabungan **Nota 2 + Nota 1** (`321123`).
 
-main langsung secara first person dengan tampilan ASCII animation
+main langsung first person dengan tampilan ASCII animation
 https://xizuam.github.io/Escape-Room-Puzzle-Simulator-ASCII/
 </details>
