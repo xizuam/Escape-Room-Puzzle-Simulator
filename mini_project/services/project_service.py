@@ -10,7 +10,7 @@ from services.win_condition import WinCondition
 rooms = {
     "Kamar 1":        Ruangan("Kamar 1", "Kasur tanpa seprai dan foto keluarga yang wajahnya tergores."),
     "Kamar 2":        Ruangan("Kamar 2", "Jendela dipaku papan dari luar. Ada lemari pakaian tua di sudut."),
-    "Kamar Mandi 1":  Ruangan("Kamar Mandi 1", "Kamar mandi dengan lemari kecil yang tidak terkunci."),
+    "Kamar Mandi 1":  Ruangan("Kamar Mandi 1", "Kamar mandi dengan lemari kecil di sudut."),
     "Kamar Mandi 2":  Ruangan("Kamar Mandi 2", "Kamar mandi dengan lemari yang dikunci rapat dengan sekrup."),
     "Ruang Keluarga": Ruangan("Ruang Keluarga", "Televisi tabung tua menyala statis lalu mati sendiri."),
     "Ruang Makan":    Ruangan("Ruang Makan", "Meja makan panjang penuh piring berdebu dan lilin meleleh."),
@@ -42,7 +42,7 @@ rooms["Dapur"].tambah_item(Item("Obeng", "Obeng pipih dari laci meja Dapur."))
 rooms["Kamar 2"].tambah_item(Item("Kunci", "Kunci besi tua dari lemari (tampaknya untuk pintu Gudang)."))
 rooms["Gudang"].tambah_item(Item("Linggis", "Linggis besi kokoh dari lemari perkakas."))
 rooms["Garasi"].tambah_item(Item("Petunjuk Brankas", "Kertas dari brankas: 'cari 2 nota di ruangan kembar'.", syarat="Linggis"))
-rooms["Kamar Mandi 1"].tambah_item(Item("Nota 1", "Nota lusuh bertuliskan angka '123'."))
+rooms["Kamar Mandi 1"].tambah_item(Item("Nota 1", "Nota lusuh bertuliskan angka '123'.", syarat="Petunjuk Brankas"))
 rooms["Kamar Mandi 2"].tambah_item(Item("Nota 2", "Nota bertuliskan angka '321' dari lemari berkunci sekrup.", syarat="Obeng"))
 rooms["Ruang Keluarga"].tambah_item(
     Item("Sofa", "Sofa robek, terlalu berat.", bisa_diambil=False))
@@ -237,6 +237,8 @@ def perbarui_hint(aksi=None, target=None):
         daftar.append(f"Kamu butuh {target.syarat} untuk mengambil {target.nama}. Cari di ruangan lain dulu.")
     elif aksi == "ambil" and target in HINT_AMBIL:
         daftar.append(HINT_AMBIL[target])
+    elif aksi == "nota_kurang":
+        daftar.append("Pintu keluar butuh Nota 1 dan Nota 2. Buka Inventaris untuk cek notamu.")
     elif aksi == "kode_salah":
         daftar.append("Kode pintu keluar salah! Buka Inventaris untuk cek Nota 1 & Nota 2, atau Jurnal Riwayat untuk urutannya.")
     elif aksi == "gagal_kembali":
@@ -326,9 +328,13 @@ def cari_jalur(nama_tujuan):
 
 
 def buka_pintu_keluar(password):
-    menang = win.cek_password(password)
+    inv = nama_inventaris()
+    menang = win.cek_password(password, inv)
     if menang:
         riwayat.tambah_riwayat("Berhasil membuka Pintu Utama Ruang Tamu dan melarikan diri!")
+    elif any(n not in inv for n in rumah.requirements["Keluar"]):
+        riwayat.tambah_riwayat("Memeriksa Pintu Utama Ruang Tamu, tetapi syarat nota belum lengkap.")
+        perbarui_hint("nota_kurang")
     else:
         riwayat.tambah_riwayat("Gagal membuka Pintu Utama Ruang Tamu (kode salah).")
         perbarui_hint("kode_salah")

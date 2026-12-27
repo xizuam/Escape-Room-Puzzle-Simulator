@@ -1,14 +1,14 @@
 class WinCondition:
-    """Kondisi menang. Password pintu keluar dicek lewat Graph."""
+    """Kondisi menang. Nota & password pintu keluar dicek lewat Graph."""
 
     def __init__(self, rumah):
         self.rumah = rumah
         self.menang = False
 
-    # Memeriksa password pintu keluar (alasan gagal dicetak oleh Graph)
-    def cek_password(self, password):
+    # Memeriksa nota & password pintu keluar (alasan gagal dicetak oleh Graph)
+    def cek_password(self, password, inventory):
 
-        if not self.rumah.can_enter("Keluar", password=password):
+        if not self.rumah.can_enter("Keluar", inventory, password):
             return False
 
         print("\n==============================")
@@ -38,7 +38,7 @@ if __name__ == "__main__":
 
     # Meminta input password dari pemain
     password = input("\nMasukkan password pintu keluar: ")
-    game.cek_password(password)
+    game.cek_password(password, ["Nota 1", "Nota 2"])
 
     # Menampilkan status permainan
     if game.cek_kemenangan():

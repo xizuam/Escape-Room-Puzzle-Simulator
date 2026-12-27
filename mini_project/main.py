@@ -2,13 +2,13 @@
 from services import project_service as ps
 
 
-def menu_awal():
+def menu_awal(sudah_mulai):
     print("\n" + "=" * 56)
     print("|" + " " * 54 + "|")
     print("|" + "Escape Room Puzzle Simulator".center(54) + "|")
     print("|" + " " * 54 + "|")
     print("=" * 56)
-    print("1. mulai")
+    print("1. lanjut" if sudah_mulai else "1. mulai")
     print("0. keluar")
     return input("Pilih menu: ").strip()
 
@@ -112,15 +112,21 @@ def menu_jalur():
 def menu_keluar():
     """Return True kalau pemain menang."""
     kode = input("Masukkan 6 digit kode pintu keluar (0 untuk kembali): ").strip()
-    if kode == "0" or not ps.buka_pintu_keluar(kode):
+    if kode == "0":
+        return False
+    if not (kode.isascii() and kode.isdigit() and len(kode) == 6):
+        print("--> Kode harus berupa 6 digit angka!")
+        return False
+    if not ps.buka_pintu_keluar(kode):
         return False
     ps.riwayat.tampilkan_riwayat()
     return True
 
 
-def main_game():
+def main_game(lanjut):
     """Return True kalau pemain menang, False kalau kembali ke menu awal."""
-    print("\nAnda terbangun di sebuah kamar.")
+    if not lanjut:
+        print("\nAnda terbangun di sebuah kamar.")
     while True:
         pilihan = menu_utama()
         if pilihan == "1":
@@ -145,11 +151,13 @@ def main_game():
 
 
 def main():
+    sudah_mulai = False
     while True:
-        pilihan = menu_awal()
+        pilihan = menu_awal(sudah_mulai)
         if pilihan == "1":
-            if main_game():
+            if main_game(sudah_mulai):
                 break
+            sudah_mulai = True
         elif pilihan == "0":
             print("Sampai jumpa!")
             break
@@ -158,4 +166,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (KeyboardInterrupt, EOFError):
+        print("\n\nPermainan dihentikan. Sampai jumpa!")

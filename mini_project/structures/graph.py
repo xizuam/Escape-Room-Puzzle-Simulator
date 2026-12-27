@@ -12,6 +12,7 @@ class Graph:
         self.requirements = {
             "Gudang": ["Kunci"],
             "Garasi": ["Linggis"],
+            "Keluar": ["Nota 1", "Nota 2"]
         }
 
         # Password pintu keluar
