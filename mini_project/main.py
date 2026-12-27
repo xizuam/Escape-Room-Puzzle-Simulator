@@ -1,22 +1,44 @@
 """Escape Room Puzzle Simulator (CLI) - menu utama."""
+import os
+import sys
+
 from services import project_service as ps
+
+GARIS = "=" * 56
+
+
+def bersihkan():
+    """Hapus layar supaya tampilan sebelumnya tidak menumpuk (dilewati kalau output bukan terminal)."""
+    if sys.stdout.isatty():
+        os.system("cls" if os.name == "nt" else "clear")
+
+
+def jeda():
+    input("\nTekan Enter untuk lanjut...")
 
 
 def menu_awal(sudah_mulai):
-    print("\n" + "=" * 56)
+    bersihkan()
+    print(GARIS)
     print("|" + " " * 54 + "|")
-    print("|" + "Escape Room Puzzle Simulator".center(54) + "|")
+    print("|" + "ESCAPE ROOM PUZZLE SIMULATOR".center(54) + "|")
     print("|" + " " * 54 + "|")
-    print("=" * 56)
-    print("1. lanjut" if sudah_mulai else "1. mulai")
-    print("0. keluar")
+    print(GARIS)
+    print("  Anda terkunci di dalam rumah kosong.")
+    print("  Kumpulkan item dan cari Nota 1 + Nota 2, lalu")
+    print("  masukkan kode di pintu keluar (Ruang Tamu).")
+    print("\n" + "-" * 56)
+    print("  [1] " + ("Lanjutkan Permainan" if sudah_mulai else "Mulai Permainan"))
+    print("  [0] Keluar")
+    print("-" * 56)
     return input("Pilih menu: ").strip()
 
 
 def menu_utama():
-    print("\n" + "=" * 56)
+    bersihkan()
+    print(GARIS)
     print(f"ANDA BERADA DI : {ps.ruangan_sekarang.nama}")
-    print("=" * 56)
+    print(GARIS)
     print("1. Lihat Sekitar Ruangan Ini")
     print("2. Buka Inventaris")
     print("3. Lihat Peta")
@@ -40,10 +62,12 @@ def pilih_nomor(judul, daftar, tampil, objek):
     if pilih.isdigit() and 1 <= int(pilih) <= len(daftar):
         return daftar[int(pilih) - 1]
     print(f"--> Nomor {objek} tidak valid!")
+    jeda()
     return None
 
 
 def menu_pindah():
+    bersihkan()
     ps.tampilkan_peta(ps.ruangan_sekarang.nama)
     daftar = ps.daftar_tujuan()
     print("\n--- PILIH RUANGAN TUJUAN ---")
@@ -61,6 +85,7 @@ def menu_pindah():
         ps.pindah_ruangan(daftar[int(pilih) - 1])
     else:
         print("--> Nomor ruangan tidak valid!")
+    jeda()
 
 
 def tunggu_kembali():
@@ -70,6 +95,7 @@ def tunggu_kembali():
 
 
 def menu_lihat_ruangan():
+    bersihkan()
     ps.tampilkan_ruangan()
     if ps.ruangan_sekarang.nama == "Ruang Tamu":
         print("\n1. Buka Pintu Keluar")
@@ -79,6 +105,7 @@ def menu_lihat_ruangan():
             return menu_keluar()
         if pilih != "2":
             print("Pilihan tidak valid.")
+            jeda()
         return False
     items = [i for i in ps.ruangan_sekarang.daftar_item if i.bisa_diambil]
     if not items:
@@ -94,6 +121,7 @@ def menu_lihat_ruangan():
             tunggu_kembali()
     elif pilih != "2":
         print("Pilihan tidak valid.")
+        jeda()
     return False
 
 
@@ -103,6 +131,7 @@ def menu_jalur():
         print("--> Belum ada ruangan lain yang dikunjungi.")
         tunggu_kembali()
         return
+    bersihkan()
     tujuan = pilih_nomor("CARI JALUR KE", daftar, str, "ruangan")
     if tujuan:
         ps.cari_jalur(tujuan)
@@ -116,8 +145,10 @@ def menu_keluar():
         return False
     if not (kode.isascii() and kode.isdigit() and len(kode) == 6):
         print("--> Kode harus berupa 6 digit angka!")
+        jeda()
         return False
     if not ps.buka_pintu_keluar(kode):
+        jeda()
         return False
     ps.riwayat.tampilkan_riwayat()
     return True
@@ -126,7 +157,9 @@ def menu_keluar():
 def main_game(lanjut):
     """Return True kalau pemain menang, False kalau kembali ke menu awal."""
     if not lanjut:
-        print("\nAnda terbangun di sebuah kamar.")
+        bersihkan()
+        print("Anda terbangun di sebuah kamar.")
+        jeda()
     while True:
         pilihan = menu_utama()
         if pilihan == "1":
@@ -134,20 +167,25 @@ def main_game(lanjut):
                 return True
         elif pilihan == "2":
             ps.tampilkan_inventaris()
+            tunggu_kembali()
         elif pilihan == "3":
             ps.tampilkan_peta()
+            tunggu_kembali()
         elif pilihan == "4":
             menu_pindah()
         elif pilihan == "5":
             ps.riwayat.tampilkan_riwayat()
+            tunggu_kembali()
         elif pilihan == "6":
             ps.tampilkan_hint()
+            tunggu_kembali()
         elif pilihan == "7":
             menu_jalur()
         elif pilihan == "0":
             return False
         else:
             print("Pilihan tidak valid.")
+            jeda()
 
 
 def main():
@@ -163,6 +201,7 @@ def main():
             break
         else:
             print("Pilihan tidak valid.")
+            jeda()
 
 
 if __name__ == "__main__":
