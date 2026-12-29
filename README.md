@@ -21,7 +21,7 @@ Di dalam **Escape Room Puzzle Simulator**, pemain terbangun di **Kamar 1** pada 
 Tujuan permainan adalah melarikan diri melalui **Pintu Utama di Ruang Tamu** yang terkunci dengan panel **kode 6 digit**. Untuk mencapainya, pemain harus:
 - Menjelajahi rumah (ruangan yang belum dikunjungi ditandai `???` pada peta).
 - Mengumpulkan item yang tersebar di ruangan (`Kunci`, `Obeng`, `Linggis`, `Petunjuk Brankas`, `Nota 1`, dan `Nota 2`).
-- Membuka ruangan terkunci (`Gudang` membutuhkan **Kunci**, `Garasi` membutuhkan **Linggis**) serta mengambil item bersyarat (`Petunjuk Brankas` membutuhkan **Linggis**, `Nota 2` membutuhkan **Obeng**).
+- Membuka ruangan terkunci (`Gudang` membutuhkan **Kunci**, `Garasi` membutuhkan **Linggis**) serta mengambil item bersyarat (`Petunjuk Brankas` membutuhkan **Linggis**, `Nota 1 dan Nota 2` membutuhkan **Obeng**).
 - Memanfaatkan fitur **Peta**, **Jurnal Riwayat**, **Hint dinamis**, dan **Pencari Jalur Terpendek (BFS)** hingga berhasil memasukkan kode keluar yang benar.
 
 ---
