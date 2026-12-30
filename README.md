@@ -1,6 +1,6 @@
 # Escape Room Puzzle Simulator
 
-Game simulasi **Escape Room** berbasis **CLI (Command Line Interface)** yang dibangun menggunakan Python untuk mengimplementasikan berbagai struktur data fundamental (**Dictionary**, **Array/List**, **Single Linked List**, **Stack**, **Queue**, dan **Graph + BFS**).
+Game simulasi **Escape Room** berbasis **CLI** dan **GUI (Tkinter)** yang dibangun menggunakan Python untuk mengimplementasikan berbagai struktur data fundamental (**Dictionary**, **Array/List**, **Single Linked List**, **Stack**, **Queue**, dan **Graph + BFS**).
 
 ## Daftar Isi
 
@@ -19,10 +19,13 @@ Di dalam **Escape Room Puzzle Simulator**, pemain terbangun di **Kamar 1** pada 
 `Kamar 1`, `Kamar 2`, `Kamar Mandi 1`, `Kamar Mandi 2`, `Ruang Keluarga`, `Ruang Makan`, `Dapur`, `Gudang`, `Garasi`, dan `Ruang Tamu`.
 
 Tujuan permainan adalah melarikan diri melalui **Pintu Utama di Ruang Tamu** yang terkunci dengan panel **kode 6 digit**. Untuk mencapainya, pemain harus:
-- Menjelajahi rumah (ruangan yang belum dikunjungi ditandai `???` pada peta).
+- Menjelajahi rumah.
 - Mengumpulkan item yang tersebar di ruangan (`Kunci`, `Obeng`, `Linggis`, `Petunjuk Brankas`, `Nota 1`, dan `Nota 2`).
-- Membuka ruangan terkunci (`Gudang` membutuhkan **Kunci**, `Garasi` membutuhkan **Linggis**) serta mengambil item bersyarat (`Petunjuk Brankas` membutuhkan **Linggis**, `Nota 1 dan Nota 2` membutuhkan **Obeng**).
-- Memanfaatkan fitur **Peta**, **Jurnal Riwayat**, **Hint dinamis**, dan **Pencari Jalur Terpendek (BFS)** hingga berhasil memasukkan kode keluar yang benar.
+- Membuka ruangan terkunci (`Gudang` membutuhkan **Kunci**, `Garasi` membutuhkan **Linggis**) serta mengambil item bersyarat (`Petunjuk Brankas` membutuhkan **Linggis**, `Nota 2` membutuhkan **Obeng**).
+- Memiliki `Nota 1` dan `Nota 2` di inventaris, lalu memasukkan kode keluar yang benar di `Ruang Tamu`.
+- Memanfaatkan fitur **Peta**, **Jurnal Riwayat**, **Hint dinamis**, dan **Pencari Jalur Terpendek (BFS)** bila bingung.
+
+Logika game ada di folder `services/` dan `structures/`. CLI (`main.py`) dan GUI (`gui/`) hanya tampilan yang memanggil logika yang sama.
 
 ---
 
@@ -30,12 +33,12 @@ Tujuan permainan adalah melarikan diri melalui **Pintu Utama di Ruang Tamu** yan
 
 | Struktur Data | File Implementasi | Fungsi dalam Game |
 | --- | --- | --- |
-| **Dictionary** | `mini_project/services/project_service.py`, `mini_project/models/data_model.py` | Menyimpan seluruh objek ruangan (`rooms`) dan relasi pintu antar ruangan (`pintu`). |
-| **Array / List** | `mini_project/services/project_service.py`, `mini_project/models/data_model.py` | Menyimpan daftar item dalam ruangan (`daftar_item`) dan inventaris pemain (`inventaris`). |
-| **Single Linked List** | `mini_project/structures/linked_list.py`, `mini_project/models/node.py` | Mencatat kronologi seluruh aktivitas pemain pada fitur **Jurnal Riwayat** (`RiwayatLinkedList`). |
-| **Stack (LIFO)** | `mini_project/structures/stack.py` | Menyimpan jejak perpindahan ruangan agar pemain dapat mundur ke ruangan sebelumnya (`NavigasiStack`). |
-| **Queue (FIFO)** | `mini_project/structures/queue.py` | Mengelola antrean petunjuk dinamis yang diperbarui sesuai aktivitas dan progres pemain (`QueueEvent`). |
-| **Graph & BFS** | `mini_project/structures/graph.py` | Memodelkan denah rumah, memvalidasi akses ruangan terkunci & kode keluar, serta mencari jalur terpendek dengan *Breadth-First Search* (`Graph.bfs`). |
+| **Dictionary** | `mini_project/services/project_service.py`, `mini_project/models/item.py`, `mini_project/models/ruangan.py` | Menyimpan seluruh data ruangan (`rooms`), item, dan relasi pintu antar ruangan (`pintu`). |
+| **Array / List** | `mini_project/services/project_service.py`, `mini_project/models/ruangan.py` | Menyimpan daftar item dalam ruangan (`daftar_item`) dan inventaris pemain (`inventaris`). |
+| **Single Linked List** | `mini_project/structures/linked_list.py`, `mini_project/models/node.py` | Mencatat kronologi seluruh aktivitas pemain pada fitur **Jurnal Riwayat** (`tambah_riwayat`). |
+| **Stack (LIFO)** | `mini_project/structures/stack.py` | Menyimpan jejak perpindahan ruangan agar pemain dapat mundur ke ruangan sebelumnya (`push_ruangan`, `pop_ruangan`). |
+| **Queue (FIFO)** | `mini_project/structures/queue.py` | Mengelola antrean petunjuk dinamis yang diperbarui sesuai aktivitas dan progres pemain (`enqueue`, `dequeue`). |
+| **Graph & BFS** | `mini_project/structures/graph.py` | Memodelkan denah rumah, memvalidasi akses ruangan terkunci & kode keluar, serta mencari jalur terpendek dengan *Breadth-First Search* (`bfs`). |
 
 ---
 
@@ -46,12 +49,21 @@ Escape-Room-Puzzle-Simulator/
 ├── README.md
 └── mini_project/
     ├── main.py                      # Entry point & antarmuka menu CLI
+    ├── gui/                         # Antarmuka grafis (Tkinter), jalankan: python -m gui
+    │   ├── app.py                   # Pengatur perpindahan layar
+    │   ├── layar_awal.py            # Layar menu awal
+    │   ├── layar_game.py            # Layar permainan (peta, ruangan, tab)
+    │   ├── layar_akhir.py           # Layar kemenangan
+    │   ├── peta.py                  # Gambar denah rumah di Canvas
+    │   ├── tema.py                  # Warna, font, dan gaya
+    │   └── util.py                  # Fungsi bantu (tombol, label, tangkap print)
     ├── models/
-    │   ├── data_model.py            # Class Item dan Ruangan
-    │   └── node.py                  # Class Node untuk Single Linked List
+    │   ├── item.py                  # Data Item (dictionary)
+    │   ├── ruangan.py               # Data Ruangan (dictionary)
+    │   └── node.py                  # Node untuk Single Linked List
     ├── services/
     │   ├── project_service.py       # Inisialisasi map, item, peta ASCII, navigasi, & hint
-    │   └── win_condition.py         # Validasi kondisi kemenangan (kode pintu keluar)
+    │   └── win_condition.py         # Validasi kondisi kemenangan (nota + kode pintu keluar)
     └── structures/
         ├── graph.py                 # Implementasi Graph, validasi akses, dan BFS
         ├── linked_list.py           # Implementasi Single Linked List (Jurnal Riwayat)
@@ -64,7 +76,8 @@ Escape-Room-Puzzle-Simulator/
 ## Cara Menjalankan
 
 ### Prasyarat
-- **Python 3.x** (tidak memerlukan library eksternal karena hanya menggunakan *Python Standard Library*).
+- **Python 3.x** (tidak memerlukan library eksternal, hanya *Python Standard Library*).
+- Untuk GUI: modul `tkinter`. Sudah termasuk di Python untuk Windows dan macOS. Di Linux, pasang dulu, misalnya `sudo apt install python3-tk`.
 
 ### Langkah Menjalankan
 1. Clone repository ini:
@@ -75,41 +88,42 @@ Escape-Room-Puzzle-Simulator/
    ```bash
    cd Escape-Room-Puzzle-Simulator/mini_project
    ```
-3. Jalankan program utama:
+3. Jalankan salah satu:
    ```bash
-   python main.py
+   python main.py      # versi CLI (terminal)
+   python -m gui       # versi GUI (jendela Tkinter)
    ```
-   *(Pada beberapa sistem Linux/macOS, gunakan `python3 main.py`.)*
+   *(Pada beberapa sistem Linux/macOS, gunakan `python3`.)*
 
-### Menjalankan Pengujian Modul (Opsional)
-Dari dalam folder `mini_project`, beberapa modul juga dapat dijalankan secara terpisah untuk pengujian:
-```bash
-python -m structures.graph
-python -m services.win_condition
-python structures/queue.py
-```
+> Jalankan CLI di terminal sungguhan (Command Prompt, PowerShell, atau terminal VS Code). Output panel Code Runner tidak bisa menerima input dan tidak bisa menghapus layar.
 
 ---
 
 ## Daftar Menu
 
+Di CLI, pilihan menu cukup ditekan satu tombol tanpa Enter. Layar dihapus setiap pindah tampilan, dan hasil aksi ditahan dengan `Tekan Enter untuk lanjut...`.
+
 ### 1. Menu Awal
 | Pilihan | Menu | Keterangan |
 | :---: | --- | --- |
-| `1` | **mulai** | Memulai simulasi Escape Room dari **Kamar 1**. |
-| `0` | **keluar** | Menutup program. |
+| `1` | **Mulai Permainan** / **Lanjutkan Permainan** | Memulai simulasi dari **Kamar 1**, atau melanjutkan permainan yang sedang berjalan. |
+| `2` | **Ulang dari Awal** | Hanya muncul kalau permainan sudah dimulai. Mengatur ulang semua item, inventaris, riwayat, dan posisi. |
+| `0` | **Keluar** | Menutup program. |
 
 ### 2. Menu Utama (Saat Bermain)
 | Pilihan | Menu | Keterangan |
 | :---: | --- | --- |
-| `1` | **Lihat Sekitar Ruangan Ini** | Menampilkan deskripsi ruangan, daftar item yang bisa diambil, serta pintu keluar/akses ke ruangan lain. Di dalam menu ini pemain dapat memilih untuk **mengambil barang**, atau **membuka Pintu Keluar** jika berada di `Ruang Tamu`. |
-| `2` | **Buka Inventaris** | Menampilkan seluruh item yang sudah dikumpulkan dalam format grid 3 kolom beserta detail deskripsinya. |
-| `3` | **Lihat Peta** | Menampilkan denah rumah dalam format ASCII. Ruangan yang belum pernah dikunjungi ditampilkan sebagai `???`. |
-| `4` | **Pindah ke Ruangan Lain** | Menampilkan peta beserta penanda posisi saat ini (`Anda di sini`), daftar ruangan yang terhubung (dengan status `[TERKUNCI]` jika syarat belum terpenuhi), serta opsi **`9. Kembali ke Ruangan Sebelumnya`** (menggunakan *Stack*). |
-| `5` | **Lihat Jurnal Riwayat** | Menampilkan seluruh catatan perjalanan pemain secara berurutan dari awal hingga aksi terakhir (menggunakan *Single Linked List*). |
-| `6` | **Lihat Hint** | Menampilkan antrean petunjuk dinamis sesuai lokasi, aksi terakhir, dan progres item pemain (menggunakan *Queue*). |
-| `7` | **Cari Jalur ke Ruangan** | Mencari rute terpendek menuju ruangan lain yang sudah pernah dikunjungi menggunakan algoritma **BFS** pada *Graph*. |
+| `1` | **Lihat Sekitar Ruangan Ini** | Menampilkan deskripsi ruangan, daftar item yang bisa diambil, serta pintu menuju ruangan lain. Di sini pemain dapat **mengambil barang**, atau **membuka Pintu Keluar** jika berada di `Ruang Tamu`. |
+| `2` | **Buka Inventaris** | Menampilkan seluruh item yang sudah dikumpulkan dalam grid 3 kolom beserta detailnya. |
+| `3` | **Lihat Peta** | Menampilkan denah rumah dalam format ASCII. |
+| `4` | **Pindah ke Ruangan Lain** | Menampilkan peta dengan penanda posisi saat ini (`anda berada di sini`), daftar ruangan yang terhubung (`[TERKUNCI]` jika syarat belum terpenuhi), serta opsi **`9. Kembali ke Ruangan Sebelumnya`** (*Stack*). |
+| `5` | **Lihat Jurnal Riwayat** | Menampilkan seluruh catatan perjalanan pemain secara berurutan (*Single Linked List*). |
+| `6` | **Lihat Hint** | Menampilkan antrean petunjuk dinamis sesuai lokasi, aksi terakhir, dan progres pemain (*Queue*). |
+| `7` | **Cari Jalur ke Ruangan** | Mencari rute terpendek ke ruangan lain dengan algoritma **BFS** pada *Graph*. Jalur hanya melewati pintu yang sudah bisa dibuka. |
 | `0` | **Kembali ke Menu** | Kembali ke Menu Awal. |
+
+### 3. Versi GUI
+Peta rumah digambar di jendela: klik ruangan hijau untuk masuk, merah berarti terkunci, kuning posisi Anda, biru jalur BFS. Panel kanan untuk mengambil barang dan membuka pintu keluar. Tab di bawah: **Inventaris**, **Jurnal Riwayat**, **Hint**, **Cari Jalur**, dan **Log Pesan**.
 
 ---
 
@@ -119,34 +133,48 @@ python structures/queue.py
 ```text
 ========================================================
 |                                                      |
-|             Escape Room Puzzle Simulator             |
+|             ESCAPE ROOM PUZZLE SIMULATOR             |
+|            TERJEBAK DI RUMAH TERBENGKALAI            |
 |                                                      |
 ========================================================
-1. mulai
-0. keluar
+  Anda terjebak di rumah terbengkalai. Cari jalan keluar!
+
+  Cara bermain:
+  1. Jelajahi ruangan (menu Pindah ke Ruangan Lain).
+  2. Ambil barang (menu Lihat Sekitar Ruangan Ini).
+  3. Pakai barang untuk membuka yang terkunci.
+  4. Temukan Nota 1 dan Nota 2.
+  5. Masukkan kode 6 digit di Ruang Tamu.
+
+  Bingung? Buka menu Lihat Hint.
+
+--------------------------------------------------------
+  [1] Mulai Permainan
+  [0] Keluar
+--------------------------------------------------------
 Pilih menu: 1
+```
 
-Anda terbangun di sebuah kamar.
-
+```text
 ========================================================
 ANDA BERADA DI : Kamar 1
 ========================================================
-1. Lihat Sekitar Ruangan Ini
-2. Buka Inventaris
-3. Lihat Peta
-4. Pindah ke Ruangan Lain
-5. Lihat Jurnal Riwayat
-6. Lihat Hint
-7. Cari Jalur ke Ruangan
+1. Lihat Sekitar Ruangan Ini (Dictionary)
+2. Buka Inventaris (List)
+3. Lihat Peta (Dictionary)
+4. Pindah ke Ruangan Lain (Graph)
+5. Lihat Jurnal Riwayat (Linked List)
+6. Lihat Hint (Queue)
+7. Cari Jalur ke Ruangan (BFS)
 0. Kembali ke Menu
 Pilih menu: 4
 ```
 
-### 2. Berpindah Ruangan & Melihat Peta
+### 2. Berpindah Ruangan
 ```text
---- PILIH RUANGAN TUJUAN ---
-1. ???
-9. Kembali ke Ruangan Sebelumnya
+--- PILIH RUANGAN TUJUAN (Graph) ---
+1. Ruang Keluarga
+9. Kembali ke Ruangan Sebelumnya (Stack)
 0. Kembali
 Pilih nomor ruangan (1-1 / 9 / 0): 1
 
@@ -155,34 +183,42 @@ Dari: Kamar 1
 Ke: Ruang Keluarga
 ```
 
+Dari `Ruang Keluarga`, `Gudang` masih terkunci sebelum pemain punya `Kunci`:
+```text
+1. Ruang Tamu
+2. Ruang Makan
+3. Kamar 1
+4. Kamar 2
+5. Kamar Mandi 1
+6. Kamar Mandi 2
+7. Gudang [TERKUNCI]
+```
+
 ### 3. Melihat Sekitar Ruangan & Mengambil Item
-Misalnya setelah masuk ke `Kamar 2` lalu memilih menu `1. Lihat Sekitar Ruangan Ini`:
+Setelah masuk ke `Kamar 2`, pilih menu `1. Lihat Sekitar Ruangan Ini`:
 ```text
 === RUANGAN ===
 Lokasi    : Kamar 2
 Deskripsi : Jendela dipaku papan dari luar. Ada lemari pakaian tua di sudut.
-Item di sini:
+Barang yang tersedia:
   1. Kunci - Kunci besi tua dari lemari (tampaknya untuk pintu Gudang).
 Ada pintu menuju:
   - Ruang Keluarga
 
-1. Ambil barangnya
+1. Ambil barangnya (List)
 2. Nanti dulu
 Pilih (1-2): 1
 --> Kamu mengambil Kunci!
-
-0. Kembali
-Pilih (0): 0
 ```
 
 ### 4. Melihat Inventaris (Menu `2`) & Hint (Menu `6`)
 ```text
 =============================================================================
-|Kunci                   | -                       | -                      |
+|Kunci                   |-                        |-                       |
 |                        |                         |                        |
-| -                      | -                       | -                      |
+|-                       |-                        |-                       |
 =============================================================================
-Detail item:
+Detail barang:
   - Kunci - Kunci besi tua dari lemari (tampaknya untuk pintu Gudang).
 ```
 
@@ -195,11 +231,11 @@ Detail item:
 
 ### 5. Mencari Jalur Terpendek dengan BFS (Menu `7`)
 ```text
---- CARI JALUR KE ---
+--- CARI JALUR KE (BFS) ---
 1. Kamar 1
-2. Ruang Keluarga
-0. Kembali
-Pilih nomor ruangan (1-2 / 0): 1
+2. Kamar Mandi 1
+...
+Pilih nomor ruangan (1-9 / 0): 1
 
 ===== JALUR DITEMUKAN =====
 Kamar 2 -> Ruang Keluarga -> Kamar 1
@@ -207,7 +243,7 @@ Kamar 2 -> Ruang Keluarga -> Kamar 1
 ```
 
 ### 6. Membuka Pintu Keluar di Ruang Tamu (Menang)
-Setelah menemukan `Nota 1`, `Nota 2`, dan membaca petunjuk panel di `Ruang Tamu`, pilih menu `1. Lihat Sekitar Ruangan Ini` -> `1. Buka Pintu Keluar`:
+Setelah memiliki `Nota 1` dan `Nota 2`, pilih menu `1. Lihat Sekitar Ruangan Ini` -> `1. Buka Pintu Keluar`. Kode harus 6 digit angka. Jika nota belum lengkap atau kode salah, pintu tetap terkunci dan pesannya ditampilkan.
 ```text
 Masukkan 6 digit kode pintu keluar (0 untuk kembali): ******
 
