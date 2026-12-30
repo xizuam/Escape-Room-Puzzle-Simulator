@@ -55,7 +55,7 @@ def menu_awal(sudah_mulai):
     print(GARIS)
     print("|" + " " * 54 + "|")
     print("|" + "ESCAPE ROOM PUZZLE SIMULATOR".center(54) + "|")
-    print("|" + "TERJEBAK DI RUMAH TERBANGKALAI".center(54) + "|")
+    print("|" + "TERJEBAK DI RUMAH TERBENGKALAI".center(54) + "|")
     print("|" + " " * 54 + "|")
     print(GARIS)
     print("  Anda terjebak di rumah terbengkalai. Cari jalan keluar!")
